@@ -61,6 +61,13 @@ static void MX_I2C3_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+// overide printf buffer
+int _write(int fd, unsigned char *buf, int len) {
+  if (fd == 1 || fd == 2) {                     // stdout or stderr ?
+    HAL_UART_Transmit(&huart2, buf, len, 999);  // Print to the UART
+  }
+  return len;
+}
 /* USER CODE END 0 */
 
 /**
@@ -106,40 +113,30 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    uint8_t found = 0;
+    printf("Scanning all i2c addresses!\n");
+    int found = 0;
     for (uint16_t i2c = 1; i2c < 128; i2c++) 
     {
-      uint8_t trying[] = "I2C port ";
-      HAL_UART_Transmit(&huart2, trying, 9, 500);
-
-      uint8_t number = i2c;
-      uint8_t numarray[4];
-      sprintf(numarray, "%d", number);
-      HAL_UART_Transmit(&huart2, numarray, 4, 1000);
-
       if (HAL_I2C_IsDeviceReady(&hi2c1, i2c<<1, 5, 100) == HAL_OK) 
       {
-        uint8_t success[] =  " success!\n";
-        HAL_UART_Transmit(&huart2, success, 10, 500);
         found++;
+        printf("%2X  ", i2c);
 
-      } else {
-        uint8_t fail[] = " failure\n";
-        HAL_UART_Transmit(&huart2, fail, 9, 500);
+      } else if (i2c < 8 || i2c >= 120) {
+        printf("    ");
+      
+      } 
+      else {
+        printf("--  ");
       }
-      HAL_Delay(100);
+      if (i2c % 16 == 0) {
+        printf("\n");
+      }
     }
-    uint8_t results[] = "Scan complete. Found ";
-    HAL_UART_Transmit(&huart2, results, 21, 500);
-
-    uint8_t foundtwo = found;
-    uint8_t foundarray[4];
-    sprintf(foundarray, "%d", foundtwo);
-    HAL_UART_Transmit(&huart2, foundarray, 4, 500);
-
-    uint8_t resultsend[] = " connections.\nRestarting in 5 seconds...\n";
-    HAL_UART_Transmit(&huart2, resultsend, 41, 500);
-    HAL_Delay(5000);
+    printf("\n");
+    printf("Scan complete! Found %d connections\n", found);
+    printf("Restarting in 10 seconds...\n\n");
+    HAL_Delay(10000);
   }
   /* USER CODE END 3 */
 }
