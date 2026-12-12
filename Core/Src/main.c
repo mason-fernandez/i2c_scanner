@@ -113,7 +113,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    printf("Scanning all i2c addresses!\n");
+    printf("Scanning I2C addresses\n");
     int found = 0;
     for (uint16_t i2c = 1; i2c < 128; i2c++) 
     {
